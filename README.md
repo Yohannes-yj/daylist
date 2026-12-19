@@ -4,15 +4,14 @@ A two-screen Flutter todo app. Add, complete, edit and delete tasks, then use Un
 
 ## Run
 
-Install Flutter, then clone this repository and open its folder in a terminal. Generate the platform files with:
+Install Flutter, then clone this repository and open its folder in a terminal. Run the web app with:
 
 ```powershell
-flutter create --platforms=web,android,windows .
 flutter pub get
 flutter run -d chrome
 ```
 
-For Android or Windows, use `flutter devices` and `flutter run` to select an available target.
+For Android or Windows, first generate those platform files with `flutter create --platforms=android,windows .`, then use `flutter devices` and `flutter run` to select an available target.
 
 ## Design
 
