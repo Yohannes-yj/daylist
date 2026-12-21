@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
+part 'screens.dart';
+
 void main() {
   if (kIsWeb) usePathUrlStrategy();
   runApp(const TodoApp());
@@ -131,6 +133,54 @@ class TodoApp extends StatefulWidget {
 
 class _TodoAppState extends State<TodoApp> {
   final store = TodoStore();
+  ThemeMode mode = ThemeMode.system;
+  Color accent = const Color(0xff6355cf);
+
+  void updateAppearance(ThemeMode nextMode, Color nextAccent) {
+    setState(() {
+      mode = nextMode;
+      accent = nextAccent;
+    });
+  }
+
+  ThemeData makeTheme(Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: accent,
+      brightness: brightness,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: brightness == Brightness.light
+          ? const Color(0xfff7f6fb)
+          : const Color(0xff15141d),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -143,7 +193,12 @@ class _TodoAppState extends State<TodoApp> {
     final segments = Uri.tryParse(path)?.pathSegments ?? const <String>[];
     final Widget page;
     if (path == '/') {
-      page = TodoListScreen(store: store);
+      page = TodoListScreen(
+        store: store,
+        mode: mode,
+        accent: accent,
+        onAppearance: updateAppearance,
+      );
     } else if (segments.length == 2 && segments.first == 'todo') {
       final value = segments[1];
       page = TodoDetailScreen(
@@ -182,350 +237,14 @@ class _TodoAppState extends State<TodoApp> {
     return MaterialApp(
       title: 'Daylist',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff147d72)),
-        scaffoldBackgroundColor: const Color(0xfff5f5ef),
-        useMaterial3: true,
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
-      ),
+      theme: makeTheme(Brightness.light),
+      darkTheme: makeTheme(Brightness.dark),
+      themeMode: mode,
       onGenerateRoute: route,
       onGenerateInitialRoutes: (initialRoute) => [
         route(const RouteSettings(name: '/')),
         if (initialRoute != '/') route(RouteSettings(name: initialRoute)),
       ],
-    );
-  }
-}
-
-class TodoListScreen extends StatelessWidget {
-  const TodoListScreen({super.key, required this.store});
-  final TodoStore store;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Daylist'), centerTitle: false),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: AnimatedBuilder(
-            animation: store,
-            builder: (context, _) {
-              final todos = store.todos;
-              final completed = todos.where((todo) => todo.done).length;
-              final progress = todos.isEmpty ? 0.0 : completed / todos.length;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: const Color(0xff173e3b),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'YOUR DAY',
-                          style: TextStyle(
-                            color: Color(0xffa4dfc9),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Todo overview',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '$completed of ${todos.length} completed',
-                          style: const TextStyle(color: Color(0xffd2e5dd)),
-                        ),
-                        const SizedBox(height: 16),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: progress),
-                          duration: const Duration(milliseconds: 300),
-                          builder: (_, value, _) => LinearProgressIndicator(
-                            value: value,
-                            minHeight: 8,
-                            borderRadius: BorderRadius.circular(8),
-                            backgroundColor: const Color(0xff355b55),
-                            color: const Color(0xffa4dfc9),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    'Todos',
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  if (todos.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Your todo list is empty.'),
-                          const SizedBox(height: 12),
-                          FilledButton.icon(
-                            onPressed: () =>
-                                Navigator.of(context).pushNamed('/todo/new'),
-                            icon: const Icon(Icons.add),
-                            label: const Text('Add your first todo'),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    for (final todo in todos)
-                      TodoCard(
-                        key: ValueKey(todo.id),
-                        todo: todo,
-                        onToggle: () => store.toggle(todo.id),
-                        onOpen: () =>
-                            Navigator.of(context).pushNamed('/todo/${todo.id}'),
-                        onDelete: () => deleteTodo(context, store, todo.id),
-                      ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Add todo',
-        onPressed: () => Navigator.of(context).pushNamed('/todo/new'),
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
-
-class TodoCard extends StatelessWidget {
-  const TodoCard({
-    super.key,
-    required this.todo,
-    required this.onToggle,
-    required this.onOpen,
-    required this.onDelete,
-  });
-  final Todo todo;
-  final VoidCallback onToggle;
-  final VoidCallback onOpen;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: todo.done ? const Color(0xffe4eee7) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xffdce3da)),
-      ),
-      child: Row(
-        children: [
-          Checkbox(value: todo.done, onChanged: (_) => onToggle()),
-          Expanded(
-            child: InkWell(
-              onTap: onOpen,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      todo.title,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        decoration: todo.done
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
-                    ),
-                    if (todo.dueDate != null)
-                      Text(
-                        'Due ${MaterialLocalizations.of(context).formatMediumDate(todo.dueDate!)}',
-                        style: const TextStyle(color: Color(0xff53635e)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Delete todo',
-            onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class TodoDetailScreen extends StatefulWidget {
-  const TodoDetailScreen({
-    super.key,
-    required this.store,
-    required this.isNew,
-    this.id,
-  });
-  final TodoStore store;
-  final bool isNew;
-  final int? id;
-
-  @override
-  State<TodoDetailScreen> createState() => _TodoDetailScreenState();
-}
-
-class _TodoDetailScreenState extends State<TodoDetailScreen> {
-  late final TextEditingController title;
-  late final TextEditingController note;
-  DateTime? dueDate;
-
-  @override
-  void initState() {
-    super.initState();
-    final todo = widget.isNew ? null : widget.store.find(widget.id);
-    title = TextEditingController(text: todo?.title ?? '');
-    note = TextEditingController(text: todo?.note ?? '');
-    dueDate = todo?.dueDate;
-  }
-
-  @override
-  void dispose() {
-    title.dispose();
-    note.dispose();
-    super.dispose();
-  }
-
-  Future<void> pickDate() async {
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: dueDate ?? DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100, 12, 31),
-    );
-    if (selected != null && mounted) setState(() => dueDate = selected);
-  }
-
-  void save() {
-    if (title.text.trim().isEmpty) return;
-    widget.store.save(
-      title.text.trim(),
-      note.text.trim(),
-      dueDate,
-      id: widget.isNew ? null : widget.id,
-    );
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.isNew && widget.store.find(widget.id) == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Todo')),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Todo not found'),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pushNamedAndRemoveUntil('/', (route) => false),
-                child: const Text('Back to list'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.isNew ? 'New todo' : 'Todo detail')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                widget.isNew ? 'Create a todo' : 'Edit todo',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: title,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Title (required)',
-                ),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: note,
-                decoration: const InputDecoration(labelText: 'Note (optional)'),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: pickDate,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(
-                  dueDate == null
-                      ? 'Choose due date (optional)'
-                      : MaterialLocalizations.of(context)
-                            .formatMediumDate(dueDate!),
-                ),
-              ),
-              if (dueDate != null)
-                TextButton(
-                  onPressed: () => setState(() => dueDate = null),
-                  child: const Text('Clear due date'),
-                ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: title.text.trim().isEmpty ? null : save,
-                icon: const Icon(Icons.check),
-                label: const Text('Save'),
-              ),
-              if (!widget.isNew) ...[
-                const SizedBox(height: 12),
-                TextButton.icon(
-                  onPressed: () => deleteTodo(
-                    context,
-                    widget.store,
-                    widget.id!,
-                    closeDetail: true,
-                  ),
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Delete'),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
