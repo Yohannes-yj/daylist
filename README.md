@@ -1,29 +1,26 @@
 # Daylist
 
-A two-screen Flutter todo app. Add, complete, edit and delete tasks, then use Undo to restore a deleted task.
+A two-screen Flutter todo app with due dates, completion, editing and deletion with Undo.
 
 ## Run
 
-Install Flutter, then clone this repository and open its folder in a terminal. Run the web app with:
+Install Flutter, open a terminal in the project folder, then run
 
 ```powershell
 flutter pub get
 flutter run -d chrome
 ```
 
-For Android or Windows, first generate those platform files with `flutter create --platforms=android,windows .`, then use `flutter devices` and `flutter run` to select an available target.
+The list is at `/`. Use **+** to open `/todo/new` or tap a todo to open `/todo/:id`. An unknown ID shows **Todo not found**. On a web host, configure it to serve `index.html` for routes such as `/todo/1`.
 
 ## Design
 
-- The list and add/edit form use a named route with a fade and slide transition.
-- A shared ChangeNotifier store updates task cards and the progress indicator.
-- The theme sets the app colors and form styling. Cards and progress animate as tasks change.
-- Tasks are stored in memory and reset when the app restarts.
+The app uses a shared `ChangeNotifier` store, a Material theme, animated cards and progress, and a fade and slide transition between screens. Todos live in memory and reset when the app restarts.
 
 ## AI usage
 
-OpenAI Codex helped generate the initial implementation and README. It sped up the setup and helped organize routing and state management. Review the code and describe any changes you make before submitting.
+OpenAI Codex helped implement the app and write this README. It was used to speed up the initial setup and clarify routing and state management.
 
 ## Demo
 
-Record add, mark done, delete, Undo and edit in a one-minute Loom video. Add the video link here when available.
+Record a one-minute Loom video showing add, mark done, delete, Undo and edit. Add the Loom link here after recording.
