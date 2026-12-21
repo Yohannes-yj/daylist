@@ -1,6 +1,6 @@
 # Daylist
 
-A two-screen Flutter todo app with due dates, completion, editing and deletion with Undo.
+A two-screen Flutter task workspace with due dates, completion, editing and deletion with Undo.
 
 ## Run
 
@@ -15,7 +15,9 @@ The list is at `/`. Use **+** to open `/todo/new` or tap a todo to open `/todo/:
 
 ## Design
 
-The app uses a shared `ChangeNotifier` store, a Material theme, animated cards and progress, and a fade and slide transition between screens. Todos live in memory and reset when the app restarts.
+The workspace includes All, Open and Done filters, an animated progress ring, and a redesigned task editor. Use the palette button to choose System, Light or Dark mode and one of five accent colors.
+
+The app uses a shared `ChangeNotifier` store, Material themes, animated cards and progress, and a fade and slide transition between screens. Todos and appearance settings live in memory and reset when the app restarts.
 
 ## AI usage
 
