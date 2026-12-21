@@ -23,6 +23,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Save'), 250,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Study Flutter'), findsOneWidget);
@@ -61,12 +63,16 @@ void main() {
     await tester.tap(find.text('Study Flutter'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Study routing');
+    await tester.scrollUntilVisible(find.text('Save'), 250,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Study routing'), findsOneWidget);
 
     await tester.tap(find.text('Study routing'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Delete'), 250,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Study routing'), findsNothing);
@@ -95,5 +101,22 @@ void main() {
     await tester.tap(find.text('Add your first todo'));
     await tester.pumpAndSettle();
     expect(find.text('New todo'), findsOneWidget);
+  });
+
+  testWidgets('appearance and task filters', (tester) async {
+    await tester.pumpWidget(const TodoApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.tap(find.text('Ocean'));
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(TodoListScreen));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore Flutter themes'), findsOneWidget);
+    expect(find.text('Plan the week'), findsNothing);
   });
 }
